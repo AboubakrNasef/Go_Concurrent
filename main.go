@@ -2,15 +2,19 @@ package main
 
 import (
 	"fmt"
-	"time"
+	"sync"
+
+	wrkG "goConcurrent/waitGroup"
 )
 
 func main() {
-	go print("Hello, World! 1\n")
-	go print("Hello, World! 2 \n")
-	go print("Hello, World! 3 \n")
-
-	time.Sleep(1 * time.Second) // Wait for goroutines to finish
+	var wg sync.WaitGroup
+	words := []string{"Hello", "World", "from", "Go", "Goroutines", "Concurrency", "is", "fun!"}
+	for i, x := range words {
+		wg.Add(1) // Increment the WaitGroup counter
+		go wrkG.Worker(i, x, &wg)
+	}
+	wg.Wait() // Wait for all goroutines to finish
 }
 
 func print(s string) {
